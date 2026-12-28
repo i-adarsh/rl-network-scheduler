@@ -23,7 +23,7 @@ class NetworkFabric:
         self,
         seed: int = 0,
         horizon: int = 120,
-        link_capacity: int = 3,
+        link_capacity: int = 2,
         queue_limit: int = 24,
     ) -> None:
         if horizon <= 0 or link_capacity <= 0 or queue_limit <= 0:
@@ -42,7 +42,7 @@ class NetworkFabric:
 
     @property
     def state(self) -> State:
-        return (min(2, self.urgent_queue // 4), min(2, self.bulk_queue // 4))
+        return (min(5, self.urgent_queue // 4), min(5, self.bulk_queue // 4))
 
     def step(self, action: Action) -> StepResult:
         if action not in (0, 1):
@@ -50,8 +50,10 @@ class NetworkFabric:
         if self.steps >= self.horizon:
             raise RuntimeError("episode is complete; call reset before stepping")
 
-        self.urgent_queue = min(self.queue_limit, self.urgent_queue + self.rng.choices((0, 1, 2), (0.25, 0.55, 0.20))[0])
-        self.bulk_queue = min(self.queue_limit, self.bulk_queue + self.rng.choices((0, 1, 2), (0.15, 0.50, 0.35))[0])
+        urgent_arrival = self.rng.choices((0, 1, 2), (0.10, 0.35, 0.55))[0]
+        bulk_arrival = self.rng.choices((0, 1, 2), (0.08, 0.32, 0.60))[0]
+        self.urgent_queue = min(self.queue_limit, self.urgent_queue + urgent_arrival)
+        self.bulk_queue = min(self.queue_limit, self.bulk_queue + bulk_arrival)
 
         remaining = self.link_capacity
         delivered = [0, 0]
