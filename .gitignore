@@ -6,3 +6,6 @@ artifacts/
 .env
 *.pem
 *.key
+build/
+dist/
+*.egg-info/

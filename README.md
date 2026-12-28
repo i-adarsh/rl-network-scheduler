@@ -4,6 +4,8 @@ A deterministic, dependency-free simulation of a two-queue network egress
 scheduler. A tabular Q-learning agent chooses which traffic class to prioritize
 under a link-capacity constraint. The benchmark compares it with fixed
 urgent-first and bulk-first policies using delivered packets and queue delay.
+Traffic arrivals can exceed link capacity, so the scheduler must learn under
+congestion rather than only on an uncongested link.
 
 ## Run
 
