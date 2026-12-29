@@ -51,7 +51,9 @@ class QLearningAgent:
             while True:
                 action = self.choose_action(state)
                 result = env.step(action)
-                self.update(state, action, result.reward, result.state, result.done)
+                # Keep bootstrapping on fixed-horizon truncation; only true terminal states end returns.
+                terminated = result.done and not result.truncated
+                self.update(state, action, result.reward, result.state, terminated)
                 state = result.state
                 total += result.reward
                 if result.done:

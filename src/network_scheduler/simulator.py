@@ -14,6 +14,9 @@ class StepResult:
     delivered_urgent: int
     delivered_bulk: int
     done: bool
+    dropped_urgent: int = 0
+    dropped_bulk: int = 0
+    truncated: bool = False
 
 
 class NetworkFabric:
@@ -52,8 +55,12 @@ class NetworkFabric:
 
         urgent_arrival = self.rng.choices((0, 1, 2), (0.10, 0.35, 0.55))[0]
         bulk_arrival = self.rng.choices((0, 1, 2), (0.08, 0.32, 0.60))[0]
-        self.urgent_queue = min(self.queue_limit, self.urgent_queue + urgent_arrival)
-        self.bulk_queue = min(self.queue_limit, self.bulk_queue + bulk_arrival)
+        next_urgent = self.urgent_queue + urgent_arrival
+        next_bulk = self.bulk_queue + bulk_arrival
+        dropped_urgent = max(0, next_urgent - self.queue_limit)
+        dropped_bulk = max(0, next_bulk - self.queue_limit)
+        self.urgent_queue = min(self.queue_limit, next_urgent)
+        self.bulk_queue = min(self.queue_limit, next_bulk)
 
         remaining = self.link_capacity
         delivered = [0, 0]
@@ -73,10 +80,14 @@ class NetworkFabric:
             - 0.12 * self.urgent_queue
             - 0.04 * self.bulk_queue
         )
+        reached_horizon = self.steps >= self.horizon
         return StepResult(
             state=self.state,
             reward=reward,
             delivered_urgent=delivered[0],
             delivered_bulk=delivered[1],
-            done=self.steps >= self.horizon,
+            done=reached_horizon,
+            dropped_urgent=dropped_urgent,
+            dropped_bulk=dropped_bulk,
+            truncated=reached_horizon,
         )
